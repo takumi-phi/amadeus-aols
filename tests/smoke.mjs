@@ -36,11 +36,20 @@ const s1 = await store(); ok(Object.keys(s1).sort().join() === 'last,log,run' &&
 await p.click('[data-start="1"]'); ok(!Object.keys(s1.log).includes((await store()).run.ids[0]), 'もう1枚は、まだ見ていないものから出る');
 await go('menu'); await p.click('[data-drop]'); ok(await p.locator('.counts').count() === 1 && (await store()).run === null, '途中のセットをやめられる');
 
-// 検索
-await p.fill('#q', 'クエンチ'); ok((await p.locator('#results a').first().textContent()).includes('反応を止める前'), '別名で見つかる');
+// 検索：どの画面からも開け、絞り込め、結果へ戻れる
+await go('learn'); await p.click('#find'); await p.waitForSelector('[data-screen=search]'); ok(await p.isVisible('#q') && await p.locator('[data-try]').count() > 2 && !await p.locator('[data-hit]').count(), 'どの画面からも検索を開ける'); await fit('検索');
+await p.fill('#q', 'クエンチ'); ok((await p.locator('[data-hit]').first().textContent()).includes('反応を止める前'), '別名で見つかる');
 await p.fill('#q', '<img src=x onerror=alert(1)>'); ok((await p.textContent('#results')).includes('見つからない') && !await p.locator('#results img').count(), '該当なしを伝え、記号を実行しない');
-await p.fill('#q', '貧溶媒晶析'); await p.locator('#results a').first().click(); await p.waitForSelector('h1.nm'); ok((await p.textContent('h1.nm')) === '貧溶媒晶析', '検索からカードへ移る');
+await p.fill('#q', '溶解度'); const n0 = await p.locator('[data-hit]').count(); ok(n0 > 5 && await p.locator('[data-hit] .s mark').count() > 3, '一致した所に印が付く'); await fit('検索結果');
+await p.click('[data-sec=learn]'); await p.selectOption('#fr', 'R05'); const n1 = await p.locator('[data-hit]').count(); ok(n1 > 0 && n1 < n0 && (await p.locator('[data-hit] .k').allTextContents()).every(t => t === '学習'), '種類と論文で絞れる'); await fit('絞り込み');
+await p.locator('[data-hit]').first().click(); await p.waitForSelector('[data-screen=card]'); await p.click('.back'); await p.waitForSelector('[data-screen=search]'); ok(await p.inputValue('#q') === '溶解度' && await p.locator('[data-hit]').count() === n1, 'カードから検索結果へ戻ると、言葉と絞り込みが残る');
+await p.click('[data-clear]'); ok(await p.locator('[data-hit]').count() === n0, '絞り込みを外せる');
+await p.fill('#q', '貧溶媒晶析'); await p.locator('[data-hit]').first().click(); await p.waitForSelector('h1.nm'); ok((await p.textContent('h1.nm')) === '貧溶媒晶析', '検索からカードへ移る');
 ok(!reqs.some(u => /貧|%E8%B2%A7/i.test(u)) && !/貧|%E8/.test(p.url()) && await p.evaluate(() => !JSON.stringify([{...localStorage}, {...sessionStorage}]).includes('貧')), '検索語が URL・通信・保存先に残らない');
+
+// 論文から学ぶ
+await go('source-R03'); const all3 = db.cards.filter(c => c.sec === 'learn' && (c.links.includes('R03') || c.sections.some(s => s.items?.some(i => i.src === 'R03')))).map(c => c.id);
+await p.locator('[data-src]').last().click(); await p.waitForSelector('[data-screen=study]'); ok((await store()).run.ids.slice().sort().join() === all3.sort().join(), `論文のカード${all3.length}枚だけで学べる`); await go('menu'); await p.click('[data-drop]');
 
 // 全カード・一覧・文献
 for (const c of db.cards) { await go('card-' + c.id); await p.waitForFunction(n => document.querySelector('h1.nm')?.textContent === n, c.name); const n = await p.locator('.facts li, .cmp section').count(), want = c.sections.flatMap(s => s.items || s.rows).length; if (n !== want) ok(false, `${c.name}：${want}件のうち${n}件しか出ない`); }
@@ -65,6 +74,7 @@ await p.evaluate(k => localStorage.setItem(k, '{"log":{"l-ph":{"r":"x"}},"run":{
 const c2 = await b.newContext({viewport: {width: 1280, height: 800}, reducedMotion: 'reduce'}), k = await c2.newPage(); k.on('pageerror', e => errs.push(e.message));
 await k.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('blocked'); }; Storage.prototype.getItem = () => { throw new Error('blocked'); }; });
 await k.goto(url); await k.keyboard.press('Escape'); await k.waitForSelector('#splash', {state: 'hidden'});
+await k.waitForSelector('.branch'); await k.keyboard.press('/'); await k.waitForSelector('[data-screen=search]'); await k.waitForFunction(() => document.activeElement?.id === 'q'); await k.keyboard.type('DSC'); ok(await k.locator('[data-hit]').count() > 2 && await k.inputValue('#q') === 'DSC', '「/」ですぐ検索できる'); await k.goBack(); await k.waitForSelector('.counts');
 await k.locator('[data-start="1"]').focus(); await k.keyboard.press('Enter'); await k.waitForSelector('[data-screen=study]'); ok((await k.textContent('.note')).includes('記録を残せない'), '保存できないブラウザでは、そう伝える');
 await k.keyboard.press('Space'); await k.waitForSelector('.ans'); await k.keyboard.press('3'); ok((await k.textContent('h1')) === 'ここまで', 'キーボードだけで一枚終えられる');
 ok(await k.evaluate(() => getComputedStyle(document.querySelector('.screen')).animationName) === 'none', '動きを減らす設定に従う');

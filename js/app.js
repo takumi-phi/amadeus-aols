@@ -1,10 +1,10 @@
-import {buildIndex, search} from './search.js';
+import {buildIndex, search, marks, snippet} from './search.js';
 import {RATE, rate, pick, cleanLog, cleanRun} from './study.js';
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 const $ = s => document.querySelector(s), main = $('#main');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const fine = matchMedia('(hover:hover) and (pointer:fine)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const SEC = {learn: '学習', basis: '基礎知識', apply: '応用', source: '文献'};
 const TYPE = {compare: '選択・比較', phenomenon: '現象・診断', tech: '技術'};
@@ -16,7 +16,7 @@ const MENU = [
   ['apply', 'APPLY', '応用：選ぶ・原因を絞る'],
   ['sources', 'SOURCES', '根拠にした公開文献'],
 ];
-let db, index, ids, query = '', domain = '', path = [], open = false;
+let db, index, ids, query = '', find = {sec: '', domain: '', ref: ''}, fromSearch = false, domain = '', path = [], open = false, searchTop = 0;
 
 // 端末に残すのはカードの判定と、途中のセットだけ。保存できない端末でも、その場では動く
 const KEY = 'amadeus-aols.v1';
@@ -28,6 +28,7 @@ function load() {
 function save() { try { localStorage.setItem(KEY, JSON.stringify({log, run, last})); saved = true; } catch { saved = false; } }
 
 const card = id => db.cards.find(c => c.id === id), source = id => db.sources.find(s => s.id === id), dom = id => db.domains.find(d => d.id === id);
+const cites = (c, id) => c.links.includes(id) || c.sections.some(x => x.items?.some(i => i.src === id));
 const learnCards = () => db.cards.filter(c => c.sec === 'learn');
 const by = s => `${s.authors.split(',')[0]} ${s.year}`;
 const link = id => { const c = card(id), s = source(id); return c ? `<a class="chip" href="#card-${c.id}"><small>${SEC[c.sec]}</small>${esc(c.name)}</a>` : `<a class="chip" href="#source-${s.id}"><small>文献</small>${esc(by(s))}</a>`; };
@@ -45,15 +46,24 @@ function menu() {
   const go = run ? `<div class="resume"><button class="primary" data-resume>続きから<small>${run.ids.length}枚のうち${run.i + 1}枚目</small></button><button data-drop>やめて選び直す</button></div>`
     : `<div class="counts">${[1, 3, 5].map(n => `<button class="count${n === 3 ? ' primary' : ''}" data-start="${n}"><b>${n}</b>枚</button>`).join('')}</div>`;
   return `<section class="now"><p class="lead">いまのすき間に</p>${go}<p class="small muted">途中で閉じても、続きから始められる。</p></section>
-  <div class="search"><input id="q" type="search" placeholder="SEARCH" aria-label="日本語か英語で全体を検索" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(query)}"></div>
-  <div id="results" class="results" aria-live="polite" hidden></div>
+  <a class="btnl wide" href="#search"><b>SEARCH</b><span>言葉・領域・論文からカードを探す</span></a>
   <div id="menu" class="branches">${MENU.map(([id, t, d]) => `<button class="branch" data-go="${id}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>`;
 }
+// ---- 検索 ----
+const TRY = ['固溶体', '溶解度', '水素結合', '収率', 'Urwin'];
+const opt = (v, t, on) => `<option value="${esc(v)}"${v === on ? ' selected' : ''}>${esc(t)}</option>`;
+const lit = l => l.map(([t, on]) => on ? `<mark>${esc(t)}</mark>` : esc(t)).join('');
+const searchView = () => `<h1>SEARCH</h1><div class="search"><input id="q" type="search" placeholder="言葉を入れる（日本語・英語）" aria-label="日本語か英語で全体を検索" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" value="${esc(query)}"></div>
+  <div class="seg" role="group" aria-label="種類で絞る">${[['', 'すべて'], ...Object.entries(SEC)].map(([k, t]) => `<button data-sec="${k}" aria-pressed="${find.sec === k}">${t}</button>`).join('')}</div>
+  <div class="two"><div><label class="fl" for="fd">対象領域</label><select id="fd">${opt('', 'すべて', find.domain)}${db.domains.map(d => opt(d.id, d.name, find.domain)).join('')}</select></div>
+  <div><label class="fl" for="fr">根拠の論文</label><select id="fr">${opt('', 'すべて', find.ref)}${db.sources.map(s => opt(s.id, by(s), find.ref)).join('')}</select></div></div>
+  <div id="results" class="results" aria-live="polite"></div>`;
 function results() {
-  const box = $('#results'), on = !!query.trim(), hits = on ? search(index, query) : [];
-  box.hidden = !on; $('#menu').hidden = on;
-  box.innerHTML = !on ? '' : hits.length ? hits.map(h => `<a href="#${h.type === 'source' ? 'source' : 'card'}-${h.id}"><span class="k">${SEC[h.type]}</span><span class="l">${esc(h.title)}</span><span class="s">${esc(h.sub)}</span></a>`).join('')
-    : '<p class="none">見つからない。別の言い方か、英語でも試せる。</p>';
+  const on = !!query.trim() || Object.values(find).some(Boolean), hits = search(index, query, find);
+  for (const b of document.querySelectorAll('[data-sec]')) b.setAttribute('aria-pressed', b.dataset.sec === find.sec);
+  $('#results').innerHTML = !on ? `<p class="muted">たとえば</p><div class="chips">${TRY.map(t => `<button data-try="${t}">${t}</button>`).join('')}</div>`
+    : `<p class="small muted count-line">${hits.length}件${Object.values(find).some(Boolean) ? '　<button data-clear>絞り込みを外す</button>' : ''}</p>` + (hits.length ? hits.map(h => `<a href="#${h.type === 'source' ? 'source' : 'card'}-${h.id}" data-hit><span class="k">${SEC[h.type]}</span><span class="l">${lit(marks(h.title, query))}</span><span class="s">${lit(snippet(h, query))}</span></a>`).join('')
+    : '<p class="none">見つからない。語を減らすか、別の言い方や英語でも試せる。</p>');
 }
 
 // ---- 一枚ずつの学習 ----
@@ -74,7 +84,7 @@ function done() {
   ${again.length ? '<p class="muted">「まだ」と「あいまい」は、早めにもう一度出る。</p>' : ''}
   <div class="actions"><button class="primary" data-start="1">もう1枚</button><a class="btnl" href="#menu" data-finish>終える</a></div>`;
 }
-function start(n) { run = {ids: pick(learnCards(), log, n, Date.now(), last), i: 0, res: []}; open = false; save(); location.hash === '#study' ? redraw() : location.hash = 'study'; }
+function start(n, src) { run = {ids: pick(src ? learnCards().filter(c => cites(c, src)) : learnCards(), log, n, Date.now(), last), i: 0, res: []}; open = false; save(); location.hash === '#study' ? redraw() : location.hash = 'study'; }
 function answer(r) {
   const id = run.ids[run.i]; log = rate(log, id, r, Date.now()); last = id; run = {...run, i: run.i + 1, res: [...run.res, r]}; open = false;
   const keep = run; if (run.i >= run.ids.length) run = null; save(); run = keep; redraw(); // 終わったセットは保存しない
@@ -91,7 +101,7 @@ function list(sec) {
 function cardView(id) {
   const c = card(id); if (!c) return missing();
   const back = db.cards.filter(x => x.id !== id && x.links.includes(id) && !c.links.includes(x.id)).map(x => x.id), inRun = run && run.i < run.ids.length;
-  return `<a class="back" href="#${inRun ? 'study' : c.sec}">‹ ${inRun ? '学習に戻る' : '一覧へ'}</a><p class="kind">${SEC[c.sec]}・${esc(dom(c.domain).name)}${c.type ? '・' + TYPE[c.type] : ''}</p><h1 class="nm">${esc(c.name)}</h1>
+  return `<a class="back" href="#${fromSearch ? 'search' : inRun ? 'study' : c.sec}">‹ ${fromSearch ? '検索結果へ' : inRun ? '学習に戻る' : '一覧へ'}</a><p class="kind">${SEC[c.sec]}・${esc(dom(c.domain).name)}${c.type ? '・' + TYPE[c.type] : ''}</p><h1 class="nm">${esc(c.name)}</h1>
   ${c.q ? `<p class="ask">${esc(c.q)}</p><p class="sum">${esc(c.a.t)}</p><p class="small">${ev(c.a.e)} ${mark(id)}</p>` : `<p class="en">${esc(c.en)}</p><p class="sum">${esc(c.summary)}</p>`}
   ${c.review === 'draft' ? '<p class="note">下書き。起案者の確認はまだ済んでいない。</p>' : ''}
   ${c.sections.map(section).join('')}${c.links.length + back.length ? `<h2>つながり</h2>${links([...c.links, ...back])}` : ''}`;
@@ -108,9 +118,9 @@ function diagnose() {
 const sources = () => `<h1>SOURCES</h1><ul class="list srcs">${db.sources.map(s => `<li><a href="#source-${s.id}">${esc(s.title)}</a><p>${esc(s.authors.split(';')[0])}${s.authors.includes(';') ? ' ほか' : ''}　${s.year}　／　${READ[s.read]}</p></li>`).join('')}</ul>`;
 function sourceView(id) {
   const s = source(id); if (!s) return missing();
-  const used = db.cards.filter(c => c.links.includes(id) || c.sections.some(x => x.items?.some(i => i.src === id))).map(c => c.id);
-  return `<a class="back" href="#sources">‹ 一覧へ</a><p class="kind">文献</p><h1 class="nm">${esc(s.title)}</h1><p class="en">${esc(s.authors)}</p><p class="en"><i>${esc(s.journal)}</i></p><p>${esc(s.note)}</p><p class="small muted">${esc(s.access)}　／　${READ[s.read]}</p>
-  <div class="actions"><a class="btnl" href="https://doi.org/${esc(s.doi)}" target="_blank" rel="noopener noreferrer">DOIを開く</a>${s.open ? `<a class="btnl" href="${esc(s.open)}" target="_blank" rel="noopener noreferrer">公開版を読む</a>` : ''}</div>${used.length ? `<h2>この文献を使うカード</h2>${links(used)}` : ''}`;
+  const used = db.cards.filter(c => cites(c, id)), q = used.filter(c => c.sec === 'learn');
+  return `<a class="back" href="#${fromSearch ? 'search' : 'sources'}">‹ ${fromSearch ? '検索結果へ' : '一覧へ'}</a><p class="kind">文献</p><h1 class="nm">${esc(s.title)}</h1><p class="en">${esc(s.authors)}</p><p class="en"><i>${esc(s.journal)}</i></p><p>${esc(s.note)}</p><p class="small muted">${esc(s.access)}　／　${READ[s.read]}</p>
+  <div class="actions"><a class="btnl" href="https://doi.org/${esc(s.doi)}" target="_blank" rel="noopener noreferrer">DOIを開く</a>${s.open ? `<a class="btnl" href="${esc(s.open)}" target="_blank" rel="noopener noreferrer">公開版を読む</a>` : ''}</div>${q.length ? `<h2>この論文から学ぶ</h2><div class="actions">${[...new Set([Math.min(3, q.length), q.length])].map((n, i) => `<button${i ? '' : ' class="primary"'} data-start="${n}" data-src="${id}">${n === q.length ? `全部（${n}枚）` : n + '枚'}</button>`).join('')}</div>${run && run.i < run.ids.length ? '<p class="small muted">始めると、途中のセットは入れ替わる。判定の記録は残る。</p>' : ''}` : ''}${used.length ? `<h2>この論文を使うカード（${used.length}）</h2>${rows(used)}` : ''}`;
 }
 const about = () => `<h1>ABOUT</h1><p>有機合成を、原料から単離・評価までの一つの工程として学ぶためのカード集。</p>
   <h2>根拠の印</h2><ul class="facts"><li>${ev('lit')}<div>出典の文献に書いてあること。該当箇所を付ける。</div></li><li>${ev('inf')}<div>文献や原理からの当てはめ。</div></li><li>${ev('unv')}<div>出典をまだ付けていないか、確かめていないこと。</div></li></ul>
@@ -123,12 +133,13 @@ const missing = () => '<h1>見つからない</h1><p>このカードはないか
 const tabOf = (k, id) => k === 'card' ? card(id)?.sec : ({source: 'sources', study: 'learn', diagnose: 'apply'}[k] || k);
 function draw(focus) {
   const [k, ...r] = (location.hash.slice(1) || 'menu').split('-'), id = r.join('-');
+  if (k !== 'card' && k !== 'source') fromSearch = false; // 検索から開いたカードだけ、検索結果へ戻す
   if (k !== 'study' && k !== 'card' && k !== 'source' && run && run.i >= run.ids.length) run = null;
-  const f = {menu, study, learn: () => list('learn'), basis: () => list('basis'), apply: () => list('apply'), card: () => cardView(id), diagnose, sources, source: () => sourceView(id), about};
+  const f = {menu, search: searchView, study, learn: () => list('learn'), basis: () => list('basis'), apply: () => list('apply'), card: () => cardView(id), diagnose, sources, source: () => sourceView(id), about};
   main.innerHTML = `<section class="screen${focus ? ' entering' : ''}" data-screen="${esc(k)}">${(Object.hasOwn(f, k) ? f[k] : missing)()}</section>`;
-  if (k === 'menu') results();
-  for (const a of document.querySelectorAll('#tabs a')) a.getAttribute('href') === '#' + tabOf(k, id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-  if (focus) { scrollTo(0, 0); main.focus({preventScroll: true}); }
+  if (k === 'search') results();
+  for (const a of document.querySelectorAll('#tabs a, #find')) a.getAttribute('href') === '#' + tabOf(k, id) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  if (focus) { scrollTo(0, k === 'search' ? searchTop : 0); (k === 'search' && !query && fine.matches ? $('#q') : main).focus({preventScroll: true}); }
 }
 const redraw = () => { draw(); ($('#step') || main).focus({preventScroll: true}); scrollTo({top: 0}); };
 // 一つを選ぶと、その枝だけが残ってから画面が替わる（A-UI-02）
@@ -139,9 +150,13 @@ async function resolve(b) {
   if (b.isConnected) location.hash = b.dataset.go;
 }
 main.addEventListener('click', e => {
+  if (e.target.closest('[data-hit]')) { fromSearch = true; searchTop = scrollY; }
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.go) resolve(b);
-  else if (d.start) start(+d.start);
+  else if (d.start) start(+d.start, d.src);
+  else if ('sec' in d) { find.sec = d.sec; results(); }
+  else if (d.try) { query = $('#q').value = d.try; results(); $('#q').focus(); }
+  else if ('clear' in d) { find = {sec: '', domain: '', ref: ''}; draw(); $('#q').focus(); }
   else if ('resume' in d) { open = false; location.hash = 'study'; }
   else if ('drop' in d) { run = null; save(); draw(); $('.count').focus(); }
   else if ('open' in d) { open = true; draw(); $('#step').focus({preventScroll: true}); }
@@ -154,9 +169,13 @@ main.addEventListener('click', e => {
   else if ('keep' in d) draw();
   else if ('wipe' in d) { log = {}; run = null; last = ''; let ok = true; try { localStorage.removeItem(KEY); } catch { ok = false; } $('#wipe').innerHTML = `<p role="status">${ok ? '消した。' : '消せなかった。ブラウザの設定から消す。'}</p>`; }
 });
-main.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; results(); } });
-main.addEventListener('change', e => { if (e.target.id === 'dom') { domain = e.target.value; draw(); $('#dom').focus(); } });
-// 職場のPCでは、キーボードだけでも進められる
+main.addEventListener('input', e => { if (e.target.id === 'q') { query = e.target.value; searchTop = 0; results(); } });
+main.addEventListener('change', e => { if (e.target.id === 'dom') { domain = e.target.value; draw(); $('#dom').focus(); } else if (e.target.id === 'fd') { find.domain = e.target.value; results(); } else if (e.target.id === 'fr') { find.ref = e.target.value; results(); } });
+// 職場のPCでは、キーボードだけでも進められる。「/」はどの画面からでも検索
+addEventListener('keydown', e => {
+  if (!db || e.key !== '/' || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,select')) return;
+  e.preventDefault(); if (location.hash === '#search') $('#q').focus(); else { location.hash = 'search'; addEventListener('hashchange', () => $('#q')?.focus(), {once: true}); }
+});
 addEventListener('keydown', e => {
   if (!db || !$('[data-screen=study]') || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('a,button,input,select')) return;
   if (e.key === ' ' && $('[data-open]')) { e.preventDefault(); $('[data-open]').click(); }

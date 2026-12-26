@@ -96,3 +96,19 @@ select{min-height:44px;max-width:320px}
 #wipe p{flex:1 1 100%;margin:0}
 .rate button{white-space:nowrap}
 @media(max-width:600px){kbd{display:none!important}}
+
+/* ---- 検索 ---- */
+.find{display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;color:var(--muted);text-decoration:none;font-size:12px;letter-spacing:.16em;order:3}
+.find:hover,.find[aria-current=page]{color:var(--fg);border-color:var(--accent)}
+.find svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.find kbd{margin:0;letter-spacing:0}
+.tabs{margin-left:auto}
+@media(max-width:760px){.find{order:0}.tabs{order:3;margin-left:0}}
+.wide{width:100%;gap:14px;flex-wrap:wrap;min-height:52px;row-gap:0}
+.wide b{letter-spacing:.16em;font-weight:600}.wide span{color:var(--muted);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 4px}
+.two select{width:100%}
+.search{margin-bottom:12px}
+.seg button{min-height:44px;padding:0 14px}
+.count-line{display:flex;align-items:center;min-height:44px;margin:6px 0 0}
+mark{background:rgba(240,168,48,.22);color:var(--fg);border-radius:2px}

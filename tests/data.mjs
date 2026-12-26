@@ -1,6 +1,6 @@
 // 知識データの検査：node tests/data.mjs
 import {readFileSync} from 'node:fs';
-import {buildIndex, search} from '../js/search.js';
+import {buildIndex, search, marks, snippet} from '../js/search.js';
 const db = JSON.parse(readFileSync(new URL('../data/knowledge.json', import.meta.url), 'utf8'));
 let bad = 0; const ok = (list, m) => { list = [].concat(list).filter(Boolean); console.log((list.length ? 'FAIL ' : 'PASS ') + m + (list.length ? '：' + list.join('、') : '')); if (list.length) bad++; };
 const ids = [...db.cards, ...db.sources].map(x => x.id), has = new Set(ids), src = new Set(db.sources.map(s => s.id)), dm = new Set(db.domains.map(d => d.id));
@@ -25,11 +25,20 @@ ok(Object.keys(N).filter(k => !seen.has(k)), '診断のすべての段に着け�
 ok(Object.entries(N).filter(([, n]) => n.q ? !(n.how && n.stage && n.a.length > 1) : !(n.r && n.t && n.e && n.links.every(l => has.has(l)))).map(([k]) => k), '診断の問いと結果がそろう');
 // 計算を含むカードの数値を、式から計算し直す
 const near = (a, b, d) => Math.abs(a - b) <= d, body = id => JSON.stringify(db.cards.find(c => c.id === id));
-ok([near(0.3 / 30, 0.01, 1e-9) && near(12 / 15, 0.8, 1e-9) && /0\.010/.test(body('l-alpha')) && /0\.80/.test(body('l-alpha')) ? '' : 'α',
+ok([[[1.63, 1.352, 0.06, 0.044], [6.43, 1.091, 0.453, 0.415], [0.8, 1.09, 0.069, 0.063], [2.51, 1.075, 0.27, 0.251]].every(([s, ka, ki, a]) => near(ki / ka, a, 0.001) && near((100 - s) / ka + s / ki, 100, 3)) && /0\.415/.test(body('l-alpha')) ? '' : 'α',
+  [[.99, .012], [.95, .122]].every(([p, a]) => { const s = 1 - p, l = (.1 - .8 * s) / .2; return near((s / l) / (p / (1 - l)), a, .001); }) && /0\.012/.test(body('l-limit')) ? '' : 'αの上限',
+  near(1 - 1.17 / 2.51, 0.53, 0.005) && /0\.53/.test(body('l-half')) ? '' : '減少率',
+  near(366 * 0.9, 329, 0.5) && near(1 - 181 / 329.4, 0.45, 0.002) && near(1 - 181 / 366, 0.51, 0.006) && /0\.45/.test(body('l-dilution')) ? '' : '希釈',
   near(100 / 500, 0.2, 1e-9) && near((100 / 300) ** 2, 0.11, 0.002) && /約11%/.test(body('l-extract')) ? '' : '抽出',
   near(0.95 * 0.7, 0.665, 1e-9) && near(0.9 * 0.85, 0.765, 1e-9) && /0\.665/.test(body('l-yield')) && /0\.765/.test(body('l-yield')) ? '' : '収率',
   near(100 / (1 + 10 ** -2), 99, 0.1) && near(100 / (1 + 10 ** -1), 91, 0.2) ? '' : 'pKa',
   near(1.98720425e-3 * 298.15 * Math.LN10, 1.4, 0.05) && near(8.314462618e-3 * 298.15 * Math.LN10, 5.7, 0.05) ? '' : 'ΔΔG‡'], 'カードの計算が合う');
 const ix = buildIndex(db), top = q => search(ix, q)[0]?.id;
-for (const [q, id] of [['貧溶媒晶析', 't-antisolvent'], ['pmi', 'b-metrics'], ['スケールアップ', 'l-scale'], ['logD', 'b-partition'], ['Urwin', 'R02'], ['クエンチ', 'l-quench']]) ok(top(q) === id ? [] : [String(top(q))], `検索「${q}」→ ${id}`);
+for (const [q, id] of [['貧溶媒晶析', 't-antisolvent'], ['pmi', 'b-metrics'], ['スケールアップ', 'l-scale'], ['logD', 'b-partition'], ['Urwin', 'R02'], ['クエンチ', 'l-quench'], ['希釈線', 'b-dilution'], ['Mack', 'R05']]) ok(top(q) === id ? [] : [String(top(q))], `検索「${q}」→ ${id}`);
+const has2 = (m, t) => m.some(([s, on]) => on && s === t);
+ok([search(ix, 'Moynihan').length > 10 ? '' : '著者名でカードが出ない', search(ix, '', {}).length ? '空で全件が出る' : '', search(ix, '', {ref: 'R05'}).every(d => d.refs.includes('R05')) && search(ix, '', {ref: 'R05'}).length > 5 ? '' : '論文で絞れない',
+  search(ix, '溶解度', {sec: 'learn', domain: 'process'}).every(d => d.type === 'learn' && d.domain === 'process') ? '' : '重ねて絞れない',
+  has2(marks('メタセタモール', 'めたせた'), 'メタセタ') && has2(marks('ＤＳＣとろ過', 'dsc 濾過'), 'ＤＳＣ') && has2(marks('ＤＳＣとろ過', 'dsc 濾過'), 'ろ過') ? '' : '元の字のまま印が付かない',
+  ix.every(d => ['溶解度', '不純物'].every(w => { const t = snippet(d, w); return t.length && [...t.map(x => x[0]).join('')].length <= 74; })) ? '' : '抜粋が長い'].filter(Boolean), '検索の絞り込み・抜粋・印');
+ok(db.sources.filter(s => !learn.some(c => c.links.includes(s.id))).map(s => s.id), 'どの文献にも学習カードがある');
 console.log(bad ? `FAIL ${bad}件` : 'ALL OK'); process.exit(bad ? 1 : 0);
