@@ -1,5 +1,10 @@
 /* Amadeus AOLS 固有の分。共通の配色・起動演出・Branch Resolve は style.css（Amadeus の複製） */
-:root{--ok:#7fb3a6;--warn:#f0a830}
+:root{--ok:#7fb3a6;--warn:#f0a830;--bar:rgba(0,0,0,.88);--fade-out:#000;--mark:rgba(240,168,48,.22)}
+/* 明るい表示。黒とワインレッドの区別は保ち、深紅だけを濃くする */
+html[data-theme=light]{--bg:#f6f4f2;--panel:#fff;--fg:#1b181c;--muted:#5f5c66;--line:#dcd8dc;--accent:#9c0f27;--accent-hi:#8f0d23;--soft:#f7e7ea;--ok:#2d6a5c;--warn:#8a5600;--bar:rgba(246,244,242,.9);--fade-out:#f6f4f2;--mark:#ffe3ad;color-scheme:light}
+@media(prefers-color-scheme:light){html:not([data-theme=dark]){--bg:#f6f4f2;--panel:#fff;--fg:#1b181c;--muted:#5f5c66;--line:#dcd8dc;--accent:#9c0f27;--accent-hi:#8f0d23;--soft:#f7e7ea;--ok:#2d6a5c;--warn:#8a5600;--bar:rgba(246,244,242,.9);--fade-out:#f6f4f2;--mark:#ffe3ad;color-scheme:light}} /* 起動直後、JSが決める前 */
+.bar{background:var(--bar)}
+html[data-theme=light] button.primary,html[data-theme=light] .mk-0{color:#fff}
 *{min-width:0}
 html,body{font-size:16px}
 main{max-width:960px;min-height:70vh}
@@ -29,7 +34,7 @@ h2 small{font-weight:400;letter-spacing:.04em;margin-left:.8em}
 .list.cards a small{display:inline;font-weight:400;margin-left:.8em;font-size:13px}
 .list.cards a{min-height:44px;padding:9px 0 0}
 .list.cards p,.list.srcs p{margin:0;color:var(--muted);font-size:14px}
-.stub{font-size:12px;color:var(--muted);border:1px dashed #3a3a42;border-radius:4px;padding:1px 7px}
+.stub{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:1px 7px}
 .facts{list-style:none;margin:0;padding:0}
 .facts li{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;padding:9px 0;align-items:start}
 .facts div{overflow-wrap:anywhere}
@@ -79,7 +84,7 @@ h1.q{font-size:21px;font-weight:600;letter-spacing:.01em;line-height:1.6;margin:
 .ans{border-top:1px solid var(--line);margin-top:14px}
 .ans h2{border:0;margin:14px 0 0;padding:0}
 /* 判定は親指の届く画面の下に置く */
-.rate{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 14px)}
+.rate{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--fade-out) 14px)}
 .rate.one{grid-template-columns:1fr}
 .rate button{min-height:56px;padding:6px 4px}
 kbd{display:none;font:12px system-ui;border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-right:8px;opacity:.7}
@@ -111,4 +116,10 @@ select{min-height:44px;max-width:320px}
 .search{margin-bottom:12px}
 .seg button{min-height:44px;padding:0 14px}
 .count-line{display:flex;align-items:center;min-height:44px;margin:6px 0 0}
-mark{background:rgba(240,168,48,.22);color:var(--fg);border-radius:2px}
+mark{background:var(--mark);color:var(--fg);border-radius:2px}
+
+/* ---- 明るい・暗いの切り替え ---- */
+.theme{min-width:78px;justify-content:center;cursor:pointer;background:none;font:inherit;font-size:12px;letter-spacing:.16em;padding:0 10px}
+.theme b{font-weight:400}
+.theme svg{flex:none}
+html[data-theme=light] .search input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.5' fill='none' stroke='%235f5c66' stroke-width='1.4'/%3E%3Cpath d='M10.5 10.5L14 14' stroke='%235f5c66' stroke-width='1.4'/%3E%3C/svg%3E")}

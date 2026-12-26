@@ -1,6 +1,6 @@
 import {buildIndex, search, marks, snippet} from './search.js';
 import {RATE, rate, pick, cleanLog, cleanRun} from './study.js';
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 const $ = s => document.querySelector(s), main = $('#main');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -19,7 +19,7 @@ const MENU = [
 let db, index, ids, query = '', find = {sec: '', domain: '', ref: ''}, fromSearch = false, domain = '', path = [], open = false, searchTop = 0;
 
 // 端末に残すのはカードの判定と、途中のセットだけ。保存できない端末でも、その場では動く
-const KEY = 'amadeus-aols.v1';
+const KEY = 'amadeus-aols.v1', THEME = 'amadeus-aols.theme';
 let log = {}, run = null, last = '', saved = true;
 function load() {
   let x = {}; try { x = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { }
@@ -125,7 +125,7 @@ function sourceView(id) {
 const about = () => `<h1>ABOUT</h1><p>有機合成を、原料から単離・評価までの一つの工程として学ぶためのカード集。</p>
   <h2>根拠の印</h2><ul class="facts"><li>${ev('lit')}<div>出典の文献に書いてあること。該当箇所を付ける。</div></li><li>${ev('inf')}<div>文献や原理からの当てはめ。</div></li><li>${ev('unv')}<div>出典をまだ付けていないか、確かめていないこと。</div></li></ul>
   <h2>使うときの約束</h2><p>ここにあるのは公開情報と一般的な原理だけ。操作条件の推奨ではない。実際の作業は、所属先の規程、SDS、リスク評価、担当者の確認に従う。</p>
-  <h2>端末に残るもの</h2><p>カードの判定（まだ・あいまい・説明できた）、次に出す時期、途中のセットだけを、このブラウザの中に残す。ほかの端末とは共有されない。検索の言葉と診断の答えは残さない。どれも外へは送らない。配信元には、通常のアクセス記録が残ることがある。</p>
+  <h2>端末に残るもの</h2><p>カードの判定（まだ・あいまい・説明できた）、次に出す時期、途中のセット、選んだ表示だけを、このブラウザの中に残す。ほかの端末とは共有されない。検索の言葉と診断の答えは残さない。どれも外へは送らない。配信元には、通常のアクセス記録が残ることがある。</p>
   <div class="actions" id="wipe"><button class="danger" data-ask>この端末の記録を消す</button></div>
   <p class="small muted">v${VERSION}　／　知識の改訂日 ${esc(db.revised)}</p>`;
 const missing = () => '<h1>見つからない</h1><p>このカードはないか、名前が変わっている。</p><p><a class="btnl" href="#menu">メニューへ</a></p>';
@@ -189,6 +189,28 @@ async function splash() {
   await Promise.race([wait(calm.matches ? 400 : 1900), new Promise(r => { s.addEventListener('pointerdown', r, {once: true}); addEventListener('keydown', r, {once: true}); })]);
   s.classList.add('out'); await wait(calm.matches ? 0 : 350); s.hidden = true;
 }
+// ---- 明るい・暗いの切り替え。選んだ表示だけを、別の鍵で端末に残す ----
+const MODES = [['auto', '端末に合わせる', 'AUTO'], ['light', '明るい', 'LIGHT'], ['dark', '暗い', 'DARK']];
+const night = matchMedia('(prefers-color-scheme: dark)');
+let mode = 'auto';
+try { const v = localStorage.getItem(THEME); if (MODES.some(([m]) => m === v)) mode = v; } catch { }
+const SUN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6" stroke-linecap="round"/></svg>';
+const MOON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 14.2A8.4 8.4 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z" stroke-linejoin="round"/></svg>';
+function theme() {
+  const i = MODES.findIndex(([m]) => m === mode), dark = mode === 'auto' ? night.matches : mode === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const b = $('#theme'), next = MODES[(i + 1) % MODES.length];
+  b.innerHTML = (dark ? MOON : SUN) + `<b>${mode === 'auto' ? 'AUTO' : MODES[i][2]}</b>`;
+  b.title = `表示：${MODES[i][1]}。押すと「${next[1]}」に変える`;
+  b.setAttribute('aria-label', b.title);
+}
+$('#theme').addEventListener('click', () => {
+  mode = MODES[(MODES.findIndex(([m]) => m === mode) + 1) % MODES.length][0];
+  try { localStorage.setItem(THEME, mode); } catch { }
+  theme();
+});
+night.addEventListener('change', () => mode === 'auto' && theme());
+theme();
 $('#ver').textContent = 'v' + VERSION;
 splash();
 try {
