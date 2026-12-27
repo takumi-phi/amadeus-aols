@@ -1,6 +1,6 @@
 import {buildIndex, search, marks, snippet} from './search.js';
 import {RATE, rate, pick, cleanLog, cleanRun} from './study.js';
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 
 const $ = s => document.querySelector(s), main = $('#main');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
