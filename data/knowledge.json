@@ -1,6 +1,6 @@
 {
 "schema": 1,
-"revised": "2026-12-26",
+"revised": "2026-12-28",
 "domains": [
   {"id":"design","name":"反応設計","q":"目的の変換を成り立たせる機構と、競合する経路は何か"},
   {"id":"operation","name":"反応操作","q":"順序・混合・温度・時間は、結果にどう効くか"},
@@ -70,6 +70,29 @@
       {"t":"件数は、総説が取り上げた事例の範囲での定性的な整理とされている。","e":"lit","src":"R03","at":"4章"},
       {"t":"除けた例が6件ある。似ているからとあきらめず、一度は試して測る。","e":"inf"}]}],
    "links":["l-suppress","l-hbond","b-lattice","R03"]},
+  {"id":"l-swap","sec":"learn","domain":"design","review":"draft","name":"溶媒を名前ではなく、数で選ぶ","q":"DMFを使う反応を、別の溶媒でやりたい。分類や名前ではなく、数を手掛かりに候補を探すには何を見るか。","a":{"t":"HSP（溶解度パラメータ）とKamlet–Taftの値。近い溶媒は、溶かす力や極性が似ている。ただし反応に関わるかどうかは別の話。","e":"inf"},"aliases":["溶媒置換","Hansen","ハンセン","Kamlet-Taft","カムレット","HSP","代替溶媒","Cyrene","サイレン","DMF"],
+   "sections": [
+    {"h":"使う場面","items":[
+      {"t":"使いたくない溶媒の代わりを探す。手持ちの溶媒で代用できるかを考える。","e":"inf"}]},
+    {"h":"何を見ればよいか","items":[
+      {"t":"HSPの3つの値（δD 分散力、δP 極性、δH 水素結合）と、Kamlet–Taftの3つ（π* 極性・分極率、α 水素結合の供与、β 受容）。","e":"lit","src":"R06","at":"1.3.1節"},
+      {"t":"目的物と不純物の、どちらがよく溶けるか。溶けすぎると、あとで取り出しにくくなる。","e":"inf"}]},
+    {"h":"選択肢と比較","items":[
+      {"t":"スルホランはπ* = 0.90でDMSOの1.00に次ぐが、βは0.39で、DMSOの0.76とは大きく違う。指標ごとに似ている相手が変わる。","e":"lit","src":"R06","at":"2.5節"},
+      {"t":"シクロペンタノンとシクロヘキサノンは、HSPのδPが11.9と8.4で大きく違うのに、Reichardtの極性では0.281と0.269でほとんど差がない。","e":"lit","src":"R06","at":"2.9節"},
+      {"t":"どの指標で近いのかを言えないまま「似ている」と言わない。","e":"inf"}]},
+    {"h":"なぜか","items":[
+      {"t":"3つのHSPを空間の座標とみなし、互いに3 MPa^1/2 以内にある溶媒が、NMPやDCMの候補として挙げられた例がある。","e":"lit","src":"R06","at":"1.3.1節"},
+      {"t":"HSPは溶質にも計算でき、溶質の値が溶媒に近いほど溶けやすいとされる。","e":"lit","src":"R06","at":"1.3.1節"},
+      {"t":"2-MeTHFはTHFとほぼ同じ位置にあり、「そのまま差し替えられる」溶媒として挙げられている。","e":"lit","src":"R06","at":"2.6節"},
+      {"t":"CyreneはNMPに近い位置にあるとして設計された。","e":"lit","src":"R06","at":"2.1節"},
+      {"t":"これらは溶かす力の目安。反応の速さや選択性までは表さない。","e":"inf"}]},
+    {"h":"限界","items":[
+      {"t":"Cyreneは無機塩基でアルドール付加を起こし、加熱するとアミンとも反応する。トリエチルアミンは30 ℃では問題なかったとされる。","e":"lit","src":"R06","at":"2.1節"},
+      {"t":"MTBEはルイス塩基性が低く、Grignard試薬の調製には向かない。リチオ化にも使いにくい。","e":"lit","src":"R06","at":"2.8節"},
+      {"t":"Cyreneでは、水の量で溶質の溶けやすさが変わる。ケトンとジェム-ジオールの平衡があり、ジオールが多いほどよく溶けた。","e":"lit","src":"R06","at":"2.1節"},
+      {"t":"値が近くても、収率が同じになるとは限らない。小さく試して比べる。","e":"inf"}]}],
+   "links":["b-partition","l-ether","l-highbp","R06"]},
   {"id":"l-dropwise","sec":"learn","domain":"operation","review":"draft","name":"なぜ滴下するのか","q":"発熱する反応で、試薬をゆっくり加えるのは何のためか。温度を下げておけば、一気に加えてもよいか。","a":{"t":"発熱の速さを、加える速さで抑えるため。ただし冷やしすぎて反応が遅くなると、未反応の試薬がたまり、あとで一気に発熱しうる。","e":"unv"},"aliases":["発熱","アキュムレーション","dosing control"],
    "sections": [
     {"h":"使う場面","items":[
@@ -150,8 +173,9 @@
       {"t":"1回：100 / (100 + 400) = 0.20。2回：(100 / (100 + 200))² ≒ 0.11。","e":"unv"}]},
     {"h":"限界","items":[
       {"t":"回数を増やすと、作業時間と相の境目での損失が増える。Dが十分に大きければ1回で足りる。","e":"unv"},
-      {"t":"濃度でDが変わらないとした計算。","e":"unv"}]}],
-   "links":["b-partition","l-ph"]},
+      {"t":"濃度でDが変わらないとした計算。","e":"unv"},
+      {"t":"そもそも層に分かれない溶媒もある。THFのように水と混ざるものは、抽出の前に溶媒を替える。","e":"inf"}]}],
+   "links":["b-partition","l-ph","l-ether"]},
   {"id":"l-quench","sec":"learn","domain":"workup","review":"draft","name":"反応を止める前に考えること","q":"反応が終わった。失活剤を入れる前に、何を確かめるか。","a":{"t":"残っている活性種、失活の発熱とガス、できる副生物の行き先。この3つ。","e":"unv"},"aliases":["クエンチ","quench"],
    "sections": [
     {"h":"使う場面","items":[
@@ -210,6 +234,30 @@
       {"t":"抽出を省くと、無機塩や試薬も固体に混ざりうる。洗浄で落とせるかを先に見る。","e":"inf"},
       {"t":"R01の本文にある溶媒ごとの具体的な手順は、まだ確かめていない。","e":"unv"}]}],
    "links":["t-antisolvent","l-dilution","a-purify","R01"]},
+  {"id":"l-ether","sec":"learn","domain":"workup","review":"draft","name":"分液できるエーテル、できないエーテル","q":"反応はTHFで行った。そのまま水を入れて分液したい。何が起きるか。代わりに使えるエーテルはあるか。","a":{"t":"層に分かれない。THFは水とよく混ざる。2-MeTHF、CPME、MTBEなら分かれる。","e":"inf"},"aliases":["2-MeTHF","CPME","MTBE","TBME","THF","エーテル","抽出溶媒","過酸化物","分液"],
+   "sections": [
+    {"h":"使う場面","items":[
+      {"t":"反応溶媒のまま分液できるかを決める。溶媒を替えて、濃縮と溶媒置換の手間を減らせるかを考える。","e":"inf"}]},
+    {"h":"何を見ればよいか","items":[
+      {"t":"水への溶けやすさ、沸点、引火点、過酸化物の作りやすさ、酸への強さ。","e":"inf"},
+      {"t":"分液のときの温度。溶媒によっては、冷やすと水層へ逃げる量が変わる。","e":"inf"}]},
+    {"h":"選択肢と比較","items":[
+      {"t":"23 ℃の水への溶けやすさは、CPME 1.1、MTBE 4.8、2-MeTHF 14 g/100 g。THFは「混和」と書かれている。","e":"lit","src":"R06","at":"表4"},
+      {"t":"沸点はMTBE 55、THF 66、2-MeTHF 80、CPME 106 ℃。","e":"lit","src":"R06","at":"表4"},
+      {"t":"2-MeTHFはTHFより酸に強く、R-Liによる分解も遅い（35 ℃での半減期が130分と10分）。","e":"lit","src":"R06","at":"2.6節"},
+      {"t":"MTBEは、水と混ざらないことから抽出溶媒に使われてきた。順相カラムの溶媒としての例もある。","e":"lit","src":"R06","at":"2.8節"}]},
+    {"h":"なぜか","items":[
+      {"t":"2-MeTHFはTHFにメチル基が一つ付いただけだが、沸点が13 ℃上がり、水への溶けやすさが大きく下がる。","e":"lit","src":"R06","at":"2.6節"},
+      {"t":"2-MeTHFは冷たいほど水に溶ける。0 ℃で21 wt%、19 ℃で14 wt%、50 ℃で7.8 wt%。","e":"lit","src":"R06","at":"2.6節"},
+      {"t":"氷冷したまま分液すると、2-MeTHFが水層へ移る量が増える可能性がある。分液の温度を記録しておくと、同じ手順での収率の差を説明できることがある。","e":"inf"},
+      {"t":"本文の「THF 494.7 g/L」と表4の「混和」は食い違う。THFは実際には水と任意の割合で混ざるので、この点は表のほうを採る。","e":"inf"}]},
+    {"h":"限界","items":[
+      {"t":"THF・ジエチルエーテル・1,4-ジオキサンは過酸化物を作る。過酸化物は溶媒より揮発しにくいため、蒸留や濃縮を進めるほどフラスコの中で濃くなる。BHTなどの安定剤で抑えられる。","e":"lit","src":"R06","at":"1.2節"},
+      {"t":"過酸化物の生成はCPMEとMTBEが遅く、2-MeTHFとTHFは速い。","e":"lit","src":"R06","at":"表4"},
+      {"t":"引火点はMTBE −28、THF −14.5、2-MeTHF −11、CPME −1 ℃。MTBEは沸点も引火点も最も低い。","e":"lit","src":"R06","at":"表4"},
+      {"t":"水と分かれることと、きれいに分かれることは別。乳化のしやすさは、この表からは分からない。","e":"inf"},
+      {"t":"溶媒の扱いは、所属先の規程とSDSに従う。ここにあるのは選ぶときの見方で、手順ではない。","e":"inf"}]}],
+   "links":["b-partition","l-extract","l-swap","R06"]},
   {"id":"l-antisolvent","sec":"learn","domain":"separation","review":"draft","name":"貧溶媒を一気に加えると","q":"反応液に貧溶媒を一気に加えて析出させた。純度を落とす原因として、何が起こりうるか。","a":{"t":"局所的に過飽和が高くなり、凝集・包有・オイルアウトが起こりうる。不純物の多い母液が表面に残ることも疑う。","e":"inf"},"aliases":["再沈殿","オイルアウト"],
    "sections": [
     {"h":"使う場面","items":[
@@ -555,6 +603,27 @@
     {"h":"限界","items":[
       {"t":"届かないなら、貧溶媒を増やすより、濃縮や冷却との組合せを考える。溶媒量が増えると、廃液も増える。","e":"inf"}]}],
    "links":["l-dilution","b-dilution","b-metrics","R05"]},
+  {"id":"l-highbp","sec":"learn","domain":"process","review":"draft","name":"高い沸点は、あとで払う","q":"DMFの代わりに、より安全とされる高沸点の溶媒を選んだ。反応はうまくいった。次にどこで手間が増えるか。","a":{"t":"溶媒を抜くところ。エバポでは飛ばず、水で薄めて別の溶媒へ抽出することになり、溶媒と廃液が増える。","e":"inf"},"aliases":["沸点","濃縮","エバポ","PMI","廃液","プロピレンカーボネート","溶媒回収"],
+   "sections": [
+    {"h":"使う場面","items":[
+      {"t":"溶媒を選ぶ段階で、単離までの手間を見込む。反応だけを見て決めない。","e":"inf"}]},
+    {"h":"何を見ればよいか","items":[
+      {"t":"沸点と、目的物の溶けやすさ。水に移せるか、固体で出てくるか。","e":"inf"},
+      {"t":"一連の作業で使う溶媒の総量。反応に使った量だけではない。","e":"inf"}]},
+    {"h":"選択肢と比較","items":[
+      {"t":"Cyrene中での酸塩化物とアミンからのアミド合成では、水を加えると目的物が析出し、カラムを使わずに取り出せた。","e":"lit","src":"R06","at":"3.1節"},
+      {"t":"界面活性剤と水の系でのアミド化でも、目的物が析出し、濾過で取り出せた例がある。","e":"lit","src":"R06","at":"3.1節"},
+      {"t":"沸点が高くても、目的物が固体で出るなら濾過で逃げられる。溶媒を決める前に、目的物の溶けやすさを調べる価値がある。","e":"inf"}]},
+    {"h":"なぜか","items":[
+      {"t":"双極性非プロトン性溶媒は沸点が高いものが多く、蒸留での回収が難しいか、エネルギーを使いすぎる。そこで水での後処理によって除く。","e":"lit","src":"R06","at":"1.2節"},
+      {"t":"プロピレンカーボネートやエチレンカーボネートは沸点が242 ℃・248 ℃と高い。目的物の極性によっては、溶媒を水層へ移し、混ざらない非極性溶媒で目的物を抽出できる。","e":"lit","src":"R06","at":"2.3節"},
+      {"t":"ただしこの一手間で、溶媒が一つ増え、PMIと廃棄物も増える。","e":"lit","src":"R06","at":"2.3節"},
+      {"t":"実験室でも同じことが起きる。ロータリーエバポレーターで飛ばない溶媒は、分液か析出で外すことになる。","e":"inf"}]},
+    {"h":"限界","items":[
+      {"t":"2-MeTHFは、ある供給元の2021年の価格で、1 LではTHFの約2.5倍。200 Lでは13%高いだけだった。量によって差が変わる。","e":"lit","src":"R06","at":"2.6節"},
+      {"t":"実験室の規模では、溶媒の値段より、作業時間と廃液の扱いのほうが効くことが多い。","e":"inf"},
+      {"t":"PMIは毒性や危険性を表さない。安全性は別に見る。","e":"inf"}]}],
+   "links":["b-metrics","l-ether","l-yield","R06"]},
   {"id":"b-pka","sec":"basis","domain":"design","review":"draft","name":"酸解離とpKa","en":"Acid dissociation and pKa","summary":"酸と塩基のどちらに、どれだけ平衡が傾くかを表す。","aliases":["ヘンダーソン","Henderson-Hasselbalch"],
    "sections": [
     {"h":"支配式","items":[
@@ -617,11 +686,12 @@
       {"t":"PMI = 使った物質の全質量 / 得た製品の質量。小さいほどむだが少ない。","e":"unv"}]},
     {"h":"読み方","items":[
       {"t":"PMIは、溶媒の量に大きく左右されやすい。","e":"unv"},
-      {"t":"粗体の重さをそのまま収率にすると、残った溶媒や不純物まで数えてしまう。","e":"unv"}]},
+      {"t":"粗体の重さをそのまま収率にすると、残った溶媒や不純物まで数えてしまう。","e":"unv"},
+      {"t":"溶媒を水層へ移してから別の溶媒で抽出すると、工程は進むが、溶媒が増えてPMIと廃棄物は増える。","e":"lit","src":"R06","at":"2.3節"}]},
     {"h":"適用限界","items":[
       {"t":"PMIは毒性や危険性を表さない。安全性は別に評価する。","e":"unv"},
       {"t":"水を含めるかどうかで値が変わる。比べるときは条件をそろえる。","e":"unv"}]}],
-   "links":["l-yield","l-excess"]},
+   "links":["l-yield","l-excess","l-highbp"]},
   {"id":"th-solubility","sec":"basis","domain":"separation","review":"draft","from":"LPE","name":"溶解度曲線と過飽和","en":"Solubility and supersaturation","summary":"いまの濃度が溶解度をどれだけ超えているか。析出の駆動力を表す。","aliases":["過飽和度","supersaturation","準安定域"],
    "sections": [
     {"h":"定義","items":[
@@ -814,7 +884,8 @@
   {"id":"R02","authors":"Urwin, S. J.; Levilain, G.; Marziano, I.; Merritt, J. M.; Houson, I.; ter Horst, J. H.","year":2020,"title":"A Structured Approach To Cope with Impurities during Industrial Crystallization Development","journal":"Org. Process Res. Dev. 2020, 24 (8), 1443–1456","doi":"10.1021/acs.oprd.0c00166","open":"https://pmc.ncbi.nlm.nih.gov/articles/PMC7461122","access":"全文公開（CC BY）","read":"full","note":"不純物の残り方を5つに分け、4 mL規模の試験で順に切り分ける。「不純物の診断」の判別手順の出典。"},
   {"id":"R03","authors":"Moynihan, H. A.; Horgan, D. E.","year":2017,"title":"Impurity Occurrence and Removal in Crystalline Products from Process Reactions","journal":"Org. Process Res. Dev. 2017, 21 (5), 689–704","doi":"10.1021/acs.oprd.6b00403","open":"https://cora.ucc.ie/handle/10468/5006","access":"著者最終稿を公開","read":"full","note":"洗浄・再結晶・再懸濁で除けるもの、除けないもの、結晶形の変化に伴って除けるものの3つに整理した総説。節の番号は著者最終稿による。"},
   {"id":"R04","authors":"Capellades, G.; Bonsu, J. O.; Myerson, A. S.","year":2022,"title":"Impurity incorporation in solution crystallization: diagnosis, prevention, and control","journal":"CrystEngComm 2022","doi":"10.1039/D1CE01721G","open":"https://pubs.rsc.org/en/content/articlehtml/2022/ce/d1ce01721g","access":"全文公開（CC BY-NC）","read":"partial","note":"取り込みの機構、診断法、対策を広く扱う総説。"},
-  {"id":"R05","authors":"Mack, C.; Hoffmann, J.; Sefcik, J.; ter Horst, J. H.","year":2022,"title":"Phase Diagram Determination and Process Development for Continuous Antisolvent Crystallizations","journal":"Crystals 2022, 12 (8), 1102","doi":"10.3390/cryst12081102","open":"https://strathprints.strath.ac.uk/id/eprint/81780","access":"全文公開（CC BY）","read":"full","note":"貧溶媒晶析の相図を、温度と貧溶媒の割合で系統的に作る方法。収率・生産性・懸濁密度から操作範囲を選ぶ。"}
+  {"id":"R05","authors":"Mack, C.; Hoffmann, J.; Sefcik, J.; ter Horst, J. H.","year":2022,"title":"Phase Diagram Determination and Process Development for Continuous Antisolvent Crystallizations","journal":"Crystals 2022, 12 (8), 1102","doi":"10.3390/cryst12081102","open":"https://strathprints.strath.ac.uk/id/eprint/81780","access":"全文公開（CC BY）","read":"full","note":"貧溶媒晶析の相図を、温度と貧溶媒の割合で系統的に作る方法。収率・生産性・懸濁密度から操作範囲を選ぶ。"},
+  {"id":"R06","authors":"Jordan, A.; Hall, C. G. J.; Thorp, L. R.; Sneddon, H. F.","year":2022,"title":"Replacement of Less-Preferred Dipolar Aprotic and Ethereal Solvents in Synthetic Organic Chemistry with More Sustainable Alternatives","journal":"Chem. Rev. 2022, 122 (6), 6749–6794","doi":"10.1021/acs.chemrev.1c00672","open":"https://pmc.ncbi.nlm.nih.gov/articles/PMC9098182","access":"全文公開（CC BY）","read":"partial","note":"DMF・NMP・THFなどの代わりになる溶媒を、物性の数値と反応の実例で比べた総説。第1・2章と第3.1節の一部を読んだ。"}
 ],
 "symptoms": [
   {"t":"洗浄量を増やすと純度が上がる","mech":"表面付着","test":"飽和溶液でのスラリー洗浄","node":"wash","links":["t-reslurry"]},
