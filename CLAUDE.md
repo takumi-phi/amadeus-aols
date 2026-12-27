@@ -12,3 +12,4 @@
 - 自由記述の欄、外部通信、アクセス解析、ログインを足さない。保存の鍵 `amadeus-aols.v1` とカードの id を変えない（記録が消える）。
 - 変更したら `npm test`。版を上げるときは `js/app.js` の `VERSION` と `CHANGELOG.md` を直す。
 - 時計・ニキシー管の数字・世界線は `js/nixie.js` と `css/nixie.css`（全アプリで同じファイル）。直すときは全アプリをそろえる。 明るい表示の色だけは `css/aols.css` に置く。
+- US配列キーボードの置き換えは `js/keys.js`（Synthesis の `index.html` に写したものと同じ中身）。直すときは両方を直す。
